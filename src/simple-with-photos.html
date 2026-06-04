@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Стоматология Вильдан</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="navbar">
+      <div class="logo">
+        <img :src="logoImage" alt="Логотип" @error="useDefaultLogo">
+        <div class="logo-text">
+          <h1>Стоматология "Вильдан"</h1>
+          <p class="clinic-experience">Более 15 лет опыта</p>
+        </div>
+      </div>
+      
+      <nav class="nav-buttons">
+        <button 
+          v-for="link in navLinks" 
+          :key="link.path"
+          @click="goTo(link.path)" 
+          class="nav-btn"
+          :class="{ 'active': currentRoute === link.path }"
+        >
+          {{ link.name }}
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <div v-if="currentRoute === '/'" class="page">
+        <h2>Добро пожаловать в нашу клинику!</h2>
+        <p>Мы заботимся о здоровье ваших зубов более 15 лет</p>
+        
+        <div class="alert">
+          <p><strong>Важная информация:</strong> Клиника работает в течение 28 лет!</p>
+        </div>
+        
+        <button @click="goTo('/doctors')" class="btn btn-primary">
+          Посмотреть наших врачей
+        </button>
+      </div>
+
+      <div v-if="currentRoute === '/doctors'" class="page">
+        <h2>Наши врачи</h2>
+        <p class="subtitle">Выберите специалиста для записи на приём</p>
+        
+        <div class="doctors-grid">
+          <div 
+            v-for="doctor in doctors" 
+            :key="doctor.id"
+            class="doctor-card"
+            :class="{ 'selected': selectedDoctorId === doctor.id }"
+          >
+            <div class="doctor-photo">
+              <span v-if="!doctor.hasPhoto">{{ doctor.initials }}</span>
+              <img 
+                v-else
+                :src="getDoctorPhoto(doctor.photo)" 
+                :alt="doctor.name"
+                @error="doctor.hasPhoto = false"
+              >
+            </div>
+            
+            <div class="doctor-info">
+              <h3 class="doctor-name">{{ doctor.name }}</h3>
+              <p class="specialization">{{ doctor.specialization }}</p>
+              <p class="experience">Опыт работы: {{ doctor.experience }} лет</p>
+              
+              <div class="exp-bar">
+                <div 
+                  class="exp-progress"
+                  :style="{ 
+                    width: Math.min(doctor.experience * 5, 100) + '%',
+                    backgroundColor: getExpColor(doctor.experience)
+                  }"
+                ></div>
+              </div>
+              
+              <button @click="selectDoctor(doctor)" class="btn btn-select">
+                {{ selectedDoctorId === doctor.id ? 'Выбран ✓' : 'Выбрать врача' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="selectedDoctor" class="appointment-form">
+          <h3>Запись на приём</h3>
+          <p class="selected-doctor">Выбран врач: <strong>{{ selectedDoctor.name }}</strong></p>
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Дата приёма:</label>
+              <input 
+                type="date" 
+                v-model="appointmentDate" 
+                :min="minDate" 
+                :max="maxDate"
+                @change="validateDate"
+              >
+            </div>
+            <div class="form-group">
+              <label>Время приёма:</label>
+              <select v-model="appointmentTime">
+                <option value="">Выберите время</option>
+                <option v-for="time in timeSlots" :key="time" :value="time">{{ time }}</option>
+              </select>
+            </div>
+          </div>
+          
+          <div v-if="dateError" class="error-message">
+            {{ dateError }}
+          </div>
+          
+          <button 
+            @click="makeAppointment" 
+            class="btn btn-primary btn-large"
+            :disabled="!canMakeAppointment"
+          >
+            Подтвердить запись
+          </button>
+        </div>
+      </div>
+
+      <div v-if="currentRoute === '/account'" class="page">
+        <h2>Личный кабинет</h2>
+        
+        <div v-if="appointments.length === 0" class="no-appointments">
+          <p>У вас нет активных записей.</p>
+          <button @click="goTo('/doctors')" class="btn btn-primary">
+            Записаться на приём
+          </button>
+        </div>
+        
+        <div v-else>
+          <h3>Ваши записи ({{ appointments.length }})</h3>
+          <div 
+            v-for="app in appointments" 
+            :key="app.id" 
+            class="appointment-card"
+          >
+            <div class="appointment-info">
+              <h4>{{ app.doctorName }}</h4>
+              <p><strong>Дата:</strong> {{ formatDate(app.date) }}</p>
+              <p><strong>Время:</strong> {{ app.time }}</p>
+              <p><strong>Статус:</strong> <span :class="app.status.toLowerCase()">{{ app.status }}</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+
+    <footer class="footer">
+      <div class="footer-content">
+        <p>© 2024 Стоматология "Вильдан". Все права защищены.</p>
+        <p>Телефон: +7 (XXX) XXX-XX-XX</p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./main.js"></script>
+</body>
+</html>
